@@ -1,0 +1,437 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Plan Set for WooCommerce",
+	"description": "Portable JSON format for WooCommerce store content: products, categories, attributes, coupons, and more.",
+	"type": "object",
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"description": "Optional reference to this schema."
+		},
+		"name": {
+			"type": "string",
+			"description": "Human-readable name for this plan set."
+		},
+		"version": {
+			"type": "string",
+			"description": "Plan Set format version.",
+			"const": "1.0.0"
+		},
+		"steps": {
+			"type": "array",
+			"description": "Ordered list of import steps.",
+			"items": {
+				"$ref": "#/$defs/step"
+			}
+		}
+	},
+	"required": ["version", "steps"],
+	"additionalProperties": false,
+	"$defs": {
+		"step": {
+			"type": "object",
+			"properties": {
+				"step": {
+					"type": "string",
+					"enum": [
+						"setProductAttributes",
+						"setShippingClasses",
+						"setProductCategories",
+						"setProductTags",
+						"setProducts",
+						"setProductReviews",
+						"setCoupons"
+					]
+				}
+			},
+			"required": ["step"],
+			"allOf": [
+				{
+					"if": { "properties": { "step": { "const": "setProductAttributes" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"attributes": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/attribute" }
+							}
+						},
+						"required": ["step", "attributes"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"if": { "properties": { "step": { "const": "setShippingClasses" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"shippingClasses": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/shippingClass" }
+							}
+						},
+						"required": ["step", "shippingClasses"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"if": { "properties": { "step": { "const": "setProductCategories" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"categories": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/category" }
+							}
+						},
+						"required": ["step", "categories"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"if": { "properties": { "step": { "const": "setProductTags" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"tags": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/tag" }
+							}
+						},
+						"required": ["step", "tags"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"if": { "properties": { "step": { "const": "setProducts" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"products": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/product" }
+							}
+						},
+						"required": ["step", "products"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"if": { "properties": { "step": { "const": "setProductReviews" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"reviews": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/review" }
+							}
+						},
+						"required": ["step", "reviews"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"if": { "properties": { "step": { "const": "setCoupons" } } },
+					"then": {
+						"properties": {
+							"step": true,
+							"coupons": {
+								"type": "array",
+								"items": { "$ref": "#/$defs/coupon" }
+							}
+						},
+						"required": ["step", "coupons"],
+						"additionalProperties": false
+					}
+				}
+			]
+		},
+		"attribute": {
+			"type": "object",
+			"properties": {
+				"name": { "type": "string" },
+				"slug": { "type": "string" },
+				"type": { "type": "string", "enum": ["select", "text"], "default": "select" },
+				"order_by": { "type": "string", "enum": ["menu_order", "name", "name_num", "id"], "default": "menu_order" },
+				"has_archives": { "type": "boolean", "default": false },
+				"terms": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string" },
+							"slug": { "type": "string" },
+							"description": { "type": "string" }
+						},
+						"required": ["name"]
+					}
+				}
+			},
+			"required": ["name", "slug"]
+		},
+		"shippingClass": {
+			"type": "object",
+			"properties": {
+				"name": { "type": "string" },
+				"slug": { "type": "string" },
+				"description": { "type": "string" }
+			},
+			"required": ["name", "slug"]
+		},
+		"category": {
+			"type": "object",
+			"properties": {
+				"name": { "type": "string" },
+				"slug": { "type": "string" },
+				"description": { "type": "string" },
+				"parent_slug": { "type": "string" },
+				"image_url": { "type": "string", "format": "uri" },
+				"children": {
+					"type": "array",
+					"items": { "$ref": "#/$defs/category" }
+				}
+			},
+			"required": ["name", "slug"]
+		},
+		"tag": {
+			"type": "object",
+			"properties": {
+				"name": { "type": "string" },
+				"slug": { "type": "string" },
+				"description": { "type": "string" }
+			},
+			"required": ["name", "slug"]
+		},
+		"product": {
+			"type": "object",
+			"properties": {
+				"ref": { "type": "string", "description": "Unique reference ID for cross-referencing within the file." },
+				"name": { "type": "string" },
+				"slug": { "type": "string" },
+				"type": { "type": "string", "enum": ["simple", "variable", "grouped", "external"], "default": "simple" },
+				"status": { "type": "string", "enum": ["publish", "draft", "pending", "private"], "default": "publish" },
+				"featured": { "type": "boolean", "default": false },
+				"catalog_visibility": { "type": "string", "enum": ["visible", "catalog", "search", "hidden"], "default": "visible" },
+				"description": { "type": "string" },
+				"short_description": { "type": "string" },
+				"sku": { "type": "string" },
+				"regular_price": { "type": "string" },
+				"sale_price": { "type": "string" },
+				"virtual": { "type": "boolean", "default": false },
+				"downloadable": { "type": "boolean", "default": false },
+				"downloads": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string" },
+							"file": { "type": "string" }
+						},
+						"required": ["name", "file"]
+					}
+				},
+				"download_limit": { "type": "integer", "default": -1 },
+				"download_expiry": { "type": "integer", "default": -1 },
+				"tax_status": { "type": "string", "enum": ["taxable", "shipping", "none"], "default": "taxable" },
+				"tax_class": { "type": "string" },
+				"manage_stock": { "type": "boolean", "default": false },
+				"stock_quantity": { "type": "integer" },
+				"stock_status": { "type": "string", "enum": ["instock", "outofstock", "onbackorder"], "default": "instock" },
+				"backorders": { "type": "string", "enum": ["no", "notify", "yes"], "default": "no" },
+				"sold_individually": { "type": "boolean", "default": false },
+				"weight": { "type": "string" },
+				"dimensions": {
+					"type": "object",
+					"properties": {
+						"length": { "type": "string" },
+						"width": { "type": "string" },
+						"height": { "type": "string" }
+					}
+				},
+				"shipping_class_slug": { "type": "string" },
+				"reviews_allowed": { "type": "boolean", "default": true },
+				"upsell_refs": { "type": "array", "items": { "type": "string" } },
+				"cross_sell_refs": { "type": "array", "items": { "type": "string" } },
+				"grouped_product_refs": { "type": "array", "items": { "type": "string" } },
+				"external_url": { "type": "string", "format": "uri" },
+				"button_text": { "type": "string" },
+				"purchase_note": { "type": "string" },
+				"menu_order": { "type": "integer", "default": 0 },
+				"category_slugs": { "type": "array", "items": { "type": "string" } },
+				"tag_slugs": { "type": "array", "items": { "type": "string" } },
+				"images": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"url": { "type": "string", "format": "uri" },
+							"alt": { "type": "string" },
+							"name": { "type": "string" }
+						},
+						"required": ["url"]
+					}
+				},
+				"attributes": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string" },
+							"slug": { "type": "string" },
+							"options": { "type": "array", "items": { "type": "string" } },
+							"visible": { "type": "boolean", "default": true },
+							"variation": { "type": "boolean", "default": false },
+							"global": { "type": "boolean", "default": true }
+						},
+						"required": ["name", "options"]
+					}
+				},
+				"default_attributes": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string" },
+							"option": { "type": "string" }
+						},
+						"required": ["name", "option"]
+					}
+				},
+				"variations": {
+					"type": "array",
+					"items": { "$ref": "#/$defs/variation" }
+				},
+				"meta_data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": { "type": "string" },
+							"value": {}
+						},
+						"required": ["key", "value"]
+					}
+				}
+			},
+			"required": ["name"]
+		},
+		"variation": {
+			"type": "object",
+			"properties": {
+				"sku": { "type": "string" },
+				"regular_price": { "type": "string" },
+				"sale_price": { "type": "string" },
+				"status": { "type": "string", "enum": ["publish", "private"], "default": "publish" },
+				"virtual": { "type": "boolean", "default": false },
+				"downloadable": { "type": "boolean", "default": false },
+				"downloads": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string" },
+							"file": { "type": "string" }
+						}
+					}
+				},
+				"download_limit": { "type": "integer", "default": -1 },
+				"download_expiry": { "type": "integer", "default": -1 },
+				"manage_stock": { "type": "boolean", "default": false },
+				"stock_quantity": { "type": "integer" },
+				"stock_status": { "type": "string", "enum": ["instock", "outofstock", "onbackorder"], "default": "instock" },
+				"backorders": { "type": "string", "enum": ["no", "notify", "yes"], "default": "no" },
+				"weight": { "type": "string" },
+				"dimensions": {
+					"type": "object",
+					"properties": {
+						"length": { "type": "string" },
+						"width": { "type": "string" },
+						"height": { "type": "string" }
+					}
+				},
+				"shipping_class_slug": { "type": "string" },
+				"image": {
+					"type": "object",
+					"properties": {
+						"url": { "type": "string", "format": "uri" },
+						"alt": { "type": "string" },
+						"name": { "type": "string" }
+					}
+				},
+				"attributes": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string" },
+							"option": { "type": "string" }
+						},
+						"required": ["name", "option"]
+					}
+				},
+				"menu_order": { "type": "integer", "default": 0 },
+				"meta_data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": { "type": "string" },
+							"value": {}
+						},
+						"required": ["key", "value"]
+					}
+				}
+			},
+			"required": ["attributes"]
+		},
+		"review": {
+			"type": "object",
+			"properties": {
+				"product_ref": { "type": "string", "description": "Ref string of the product this review belongs to." },
+				"product_slug": { "type": "string", "description": "Slug of the product (fallback if ref not found)." },
+				"reviewer": { "type": "string" },
+				"reviewer_email": { "type": "string", "format": "email" },
+				"review": { "type": "string" },
+				"rating": { "type": "integer", "minimum": 0, "maximum": 5 },
+				"verified": { "type": "boolean", "default": false },
+				"date": { "type": "string", "format": "date-time" }
+			},
+			"required": ["reviewer", "review", "rating"]
+		},
+		"coupon": {
+			"type": "object",
+			"properties": {
+				"code": { "type": "string" },
+				"description": { "type": "string" },
+				"discount_type": { "type": "string", "enum": ["percent", "fixed_cart", "fixed_product"], "default": "percent" },
+				"amount": { "type": "string" },
+				"free_shipping": { "type": "boolean", "default": false },
+				"expiry_date": { "type": "string", "format": "date-time" },
+				"minimum_amount": { "type": "string" },
+				"maximum_amount": { "type": "string" },
+				"individual_use": { "type": "boolean", "default": false },
+				"exclude_sale_items": { "type": "boolean", "default": false },
+				"product_refs": { "type": "array", "items": { "type": "string" } },
+				"excluded_product_refs": { "type": "array", "items": { "type": "string" } },
+				"product_category_slugs": { "type": "array", "items": { "type": "string" } },
+				"excluded_category_slugs": { "type": "array", "items": { "type": "string" } },
+				"usage_limit": { "type": "integer" },
+				"usage_limit_per_user": { "type": "integer" },
+				"limit_usage_to_x_items": { "type": "integer" },
+				"email_restrictions": { "type": "array", "items": { "type": "string" } },
+				"meta_data": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"key": { "type": "string" },
+							"value": {}
+						},
+						"required": ["key", "value"]
+					}
+				}
+			},
+			"required": ["code", "amount", "discount_type"]
+		}
+	}
+}
